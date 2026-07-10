@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lista Neta - Ana</title>
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Calibri', 'Segoe UI', sans-serif; background: #f8f9fa; min-height: 100vh; padding: 15px; }
+    .container { max-width: 100%; margin: 0 auto; background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+    h1 { text-align: center; color: #ad1457; margin-bottom: 5px; font-size: 1.5em; }
+    .subtitle { text-align: center; color: #888; margin-bottom: 15px; font-size: 1em; }
+    
+    .top-data { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
+    .top-data input { flex: 1; min-width: 150px; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 1.1em; }
+    
+    .table-wrap { overflow-x: auto; border: 1px solid #e0e0e0; border-radius: 6px; margin-bottom: 15px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid #e0e0e0; padding: 8px 6px; text-align: center; vertical-align: middle; }
+    th { background: linear-gradient(135deg, #f8bbd0, #f48fb1); color: white; font-weight: 600; font-size: 14px; white-space: nowrap; }
+    td { font-size: 20px; }
+    tr:nth-child(even) { background: #fdf5f8; }
+    tr:hover { background: #ffe8ef; }
+    
+    .col-img { width: auto; min-width: 110px; position: relative; }
+    .col-id { width: auto; min-width: 120px; text-align: left; }
+    .col-money { width: auto; min-width: 90px; }
+    .col-qty { width: auto; min-width: 80px; }
+    .col-detalles { width: auto; min-width: 150px; text-align: left; }
+    .col-total { width: auto; min-width: 110px; background: #fff3e0; color: #e65100; font-weight: bold; pointer-events: none; white-space: nowrap; font-size: 1.1em; }
+    
+    input { border: none; background: transparent; width: 100%; padding: 5px; font-family: inherit; font-size: 20px; text-align: inherit; }
+    input:focus { outline: 2px solid #f06292; background: #fff0f5; border-radius: 3px; }
+    input[type="number"] { text-align: center; }
+    input::placeholder { color: #ccc; }
+    
+    .img-preview { width: 100px; height: 100px; object-fit: cover; border-radius: 4px; border: 1px solid #ddd; display: block; margin: 0 auto; cursor: pointer; }
+    .img-preview:hover { opacity: 0.85; }
+    .img-placeholder { width: 100px; height: 100px; background: #ffe0ec; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: #c2185b; font-size: 2.5em; margin: 0 auto; cursor: pointer; }
+    .img-input { margin-top: 3px; font-size: 12px; color: #888; }
+    .img-input.hidden { display: none; }
+    .img-edit-btn { 
+        position: absolute; 
+        top: 5px; 
+        right: 5px; 
+        background: #f06292; 
+        color: white; 
+        border: none; 
+        border-radius: 3px; 
+        padding: 2px 5px; 
+        font-size: 12px; 
+        cursor: pointer; 
+        opacity: 0.8;
+        z-index: 5;
+    }
+    .img-edit-btn:hover { opacity: 1; }
+    
+    .text-cell { position: relative; }
+    .text-display { 
+        display: block; 
+        font-size: 16px; 
+        color: #333; 
+        padding: 5px; 
+        min-height: 28px; 
+        cursor: pointer; 
+        word-break: break-word; 
+        white-space: pre-wrap;
+        text-align: left;
+        border-radius: 3px;
+    }
+    .text-display:hover { background: #fff0f5; }
+    .text-display.empty { color: #999; font-style: italic; }
+    .text-input-edit { 
+        display: none; 
+        font-size: 16px; 
+        width: 100%; 
+        min-width: 150px;
+        padding: 5px;
+        border: 1px solid #f06292;
+        border-radius: 3px;
+        background: white;
+    }
+    .text-cell.editing .text-display { display: none; }
+    .text-cell.editing .text-input-edit { display: block; }
+    
+    .actions { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .btn { padding: 10px 16px; border: none; border-radius: 5px; font-weight: 600; cursor: pointer; font-size: 1em; }
+    .btn-add { background: #f06292; color: white; }
+    .btn-pdf { background: #ad1457; color: white; }
+    .btn-clear { background: #eee; color: #555; }
+    .btn-del { background: none; border: none; color: #e53935; cursor: pointer; font-size: 1.3em; padding: 2px; }
+    
+    .totals-box { background: #fff0f5; padding: 20px 25px; border-radius: 6px; border-left: 4px solid #f06292; margin-top: 15px; }
+    .totals-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; font-size: 1.2em; color: #555; }
+    .totals-row.final { border-top: 2px solid #ad1457; margin-top: 10px; padding-top: 12px; font-size: 1.5em; font-weight: bold; color: #ad1457; }
+    .totals-row .label { flex: 1; }
+    .totals-row .value { font-family: 'Consolas', monospace; min-width: 150px; text-align: right; }
+    .totals-row.final .value { color: #ad1457; }
+    
+    .info-row { display: flex; justify-content: space-around; flex-wrap: wrap; padding: 10px 0; border-bottom: 1px solid #f8bbd0; margin-bottom: 10px; font-size: 1.1em; color: #666; }
+    .info-row strong { color: #ad1457; margin-left: 5px; }
+    
+    @media print {
+        @page { size: A4; margin: 0.8cm; }
+        body { background: white; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .container { box-shadow: none; max-width: 100%; padding: 0; border-radius: 0; }
+        .actions { display: none !important; }
+        .btn-del, .img-edit-btn { display: none !important; }
+        .top-data input { border: none; padding: 0; background: transparent; font-size: 10px; }
+        .img-input { display: none !important; }
+        input { border: none; background: transparent; padding: 0; font-size: 10px !important; }
+        .table-wrap { border: none; overflow: visible; margin-bottom: 8px; }
+        table { font-size: 10px; page-break-inside: auto; width: 100%; }
+        th, td { padding: 4px 3px; }
+        th { background: #f48fb1 !important; color: white !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-size: 9px !important; }
+        td { font-size: 10px !important; }
+        tr:nth-child(even) { background: #fdf5f8 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .col-total { background: #fff3e0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .totals-box { background: #fff0f5 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 10px; }
+        h1 { font-size: 14px; margin-bottom: 3px; }
+        .subtitle { font-size: 10px; margin-bottom: 5px; }
+        .text-display { font-size: 9px !important; }
+        .img-preview, .img-placeholder { width: 50px !important; height: 50px !important; }
+        .totals-row { font-size: 11px !important; padding: 4px 0; }
+        .totals-row.final { font-size: 14px !important; }
+        .info-row { font-size: 10px; padding: 5px 0; }
+    }
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>📋 LISTA NETA</h1>
+    <p class="subtitle">Resumen de productos</p>
+
+    <div class="top-data">
+        <input type="text" id="cliente" placeholder="Cliente / Nombre">
+        <input type="text" id="fecha" placeholder="Fecha">
+    </div>
+
+    <div class="actions">
+        <button class="btn btn-add" onclick="agregarFila()">➕ Agregar Fila</button>
+        <button class="btn btn-pdf" onclick="window.print()">🖨️ Guardar PDF</button>
+        <button class="btn btn-clear" onclick="limpiar()">🗑️ Limpiar</button>
+    </div>
+
+    <div class="table-wrap">
+        <table id="planilla">
+            <thead>
+                <tr>
+                    <th>Foto</th>
+                    <th>ID</th>
+                    <th>Precio</th>
+                    <th>Cantidad</th>
+                    <th>Detalles</th>
+                    <th>Total Neto</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+        </table>
+    </div>
+
+    <div class="totals-box">
+        <div class="info-row">
+            <span>Productos: <strong id="tProds">0</strong></span>
+            <span>Unidades totales: <strong id="tUnids">0</strong></span>
+        </div>
+        <div class="totals-row final">
+            <span class="label">💰 TOTAL NETO:</span>
+            <span class="value" id="tFinal">$0.00</span>
+        </div>
+    </div>
+</div>
+
+<script>
+let idCounter = 0;
+
+function agregarFila() {
+    idCounter++;
+    const tr = document.createElement('tr');
+    tr.id = `row-${idCounter}`;
+    tr.innerHTML = `
+        <td class="col-img" id="img-cell-${idCounter}">
+            <button class="img-edit-btn" onclick="editarImg(${idCounter})" title="Cambiar imagen">✏️</button>
+            <div class="img-placeholder" id="img-${idCounter}" onclick="editarImg(${idCounter})">📷</div>
+            <input type="url" class="img-input hidden" id="img-input-${idCounter}" placeholder="URL imagen..." onblur="cargarImg(${idCounter}, this.value)" onkeydown="if(event.key==='Enter'){this.blur();}">
+        </td>
+        <td class="col-id text-cell" id="id-cell-${idCounter}">
+            <span class="text-display empty" onclick="editarTexto(${idCounter}, 'id')">Click para agregar ID</span>
+            <input type="text" class="text-input-edit" placeholder="ID del producto..." onblur="guardarTexto(${idCounter}, 'id', this.value)" onkeydown="if(event.key==='Enter'){this.blur();}">
+        </td>
+        <td class="col-money"><input type="number" step="0.01" value="" placeholder="-" class="precio" oninput="calcFila(${idCounter})"></td>
+        <td class="col-qty"><input type="number" value="1" min="1" step="1" class="cant" oninput="calcFila(${idCounter})" style="font-weight: bold; color: #ad1457;"></td>
+        <td class="col-detalles text-cell" id="detalles-cell-${idCounter}">
+            <span class="text-display empty" onclick="editarTexto(${idCounter}, 'detalles')">Click para agregar detalles</span>
+            <input type="text" class="text-input-edit" placeholder="Notas, tamaño, etc..." onblur="guardarTexto(${idCounter}, 'detalles', this.value)" onkeydown="if(event.key==='Enter'){this.blur();}">
+        </td>
+        <td class="col-total total-neto">$0.00</td>
+        <td><button class="btn-del" onclick="eliminarFila(this)">✖</button></td>
+    `;
+    document.getElementById('tbody').appendChild(tr);
+    guardar();
+}
+
+function editarImg(id) {
+    const imgInput = document.getElementById(`img-input-${id}`);
+    imgInput.classList.remove('hidden');
+    imgInput.focus();
+    imgInput.select();
+}
+
+function editarTexto(id, campo) {
+    const cell = document.getElementById(`${campo}-cell-${id}`);
+    cell.classList.add('editing');
+    const input = cell.querySelector('.text-input-edit');
+    input.focus();
+    input.select();
+}
+
+function guardarTexto(id, campo, valor) {
+    const cell = document.getElementById(`${campo}-cell-${id}`);
+    cell.classList.remove('editing');
+    const display = cell.querySelector('.text-display');
+    
+    if (valor && valor.trim()) {
+        display.innerText = valor;
+        display.classList.remove('empty');
+    } else {
+        const placeholder = campo === 'id' ? 'Click para agregar ID' : 'Click para agregar detalles';
+        display.innerText = placeholder;
+        display.classList.add('empty');
+    }
+    guardar();
+}
+
+function cargarImg(id, url) {
+    const container = document.getElementById(`img-${id}`);
+    const imgInput = document.getElementById(`img-input-${id}`);
+    
+    if (url && url.trim()) {
+        container.outerHTML = `<img src="${url}" class="img-preview" id="img-${id}" onclick="editarImg(${id})" onerror="this.outerHTML='<div class=img-placeholder id=img-${id} onclick=editarImg(${id})>❌</div>'">`;
+        imgInput.classList.add('hidden');
+    } else {
+        container.outerHTML = `<div class="img-placeholder" id="img-${id}" onclick="editarImg(${id})">📷</div>`;
+        imgInput.classList.add('hidden');
+    }
+    guardar();
+}
+
+function calcFila(id) {
+    const row = document.getElementById(`row-${id}`);
+    const precio = parseFloat(row.querySelector('.precio').value) || 0;
+    const cant = parseFloat(row.querySelector('.cant').value) || 0;
+    
+    const totalNeto = precio * cant;
+    row.querySelector('.total-neto').innerText = '$' + totalNeto.toFixed(2);
+    
+    recalcularTodo();
+}
+
+function recalcularTodo() {
+    let prods = 0, unidades = 0, total = 0;
+    
+    document.querySelectorAll('#tbody tr').forEach(row => {
+        prods++;
+        unidades += parseFloat(row.querySelector('.cant').value) || 0;
+        total += parseFloat(row.querySelector('.total-neto').innerText.replace('$', '')) || 0;
+    });
+    
+    document.getElementById('tProds').innerText = prods;
+    document.getElementById('tUnids').innerText = unidades;
+    document.getElementById('tFinal').innerText = '$' + total.toFixed(2);
+    
+    guardar();
+}
+
+function eliminarFila(btn) {
+    if (confirm('¿Eliminar esta fila?')) {
+        btn.closest('tr').remove();
+        recalcularTodo();
+    }
+}
+
+function limpiar() {
+    if (confirm('¿Borrar toda la planilla?')) {
+        document.getElementById('tbody').innerHTML = '';
+        idCounter = 0;
+        localStorage.removeItem('listaNetaData');
+        recalcularTodo();
+    }
+}
+
+function guardar() {
+    const rows = [];
+    document.querySelectorAll('#tbody tr').forEach(row => {
+        const rowId = row.id.split('-')[1];
+        const idCell = row.querySelector('#id-cell-' + rowId);
+        const detallesCell = row.querySelector('#detalles-cell-' + rowId);
+        const idInput = idCell ? idCell.querySelector('.text-input-edit') : null;
+        const detallesInput = detallesCell ? detallesCell.querySelector('.text-input-edit') : null;
+        const imgInput = row.querySelector('.img-input');
+        
+        rows.push({
+            img: imgInput ? imgInput.value : '',
+            id: idInput ? idInput.value : '',
+            detalles: detallesInput ? detallesInput.value : '',
+            precio: row.querySelector('.precio').value,
+            cant: row.querySelector('.cant').value
+        });
+    });
+    
+    const datos = {
+        cliente: document.getElementById('cliente').value,
+        fecha: document.getElementById('fecha').value,
+        filas: rows,
+        counter: idCounter
+    };
+    localStorage.setItem('listaNetaData', JSON.stringify(datos));
+}
+
+function cargar() {
+    const saved = localStorage.getItem('listaNetaData');
+    if (saved) {
+        const d = JSON.parse(saved);
+        document.getElementById('cliente').value = d.cliente || '';
+        document.getElementById('fecha').value = d.fecha || new Date().toLocaleDateString('es-AR');
+        idCounter = d.counter || 0;
+        
+        d.filas.forEach(f => {
+            agregarFila();
+            const row = document.getElementById(`tbody tr:last-child`);
+            const currentId = idCounter;
+            
+            if (f.img) {
+                row.querySelector('.img-input').value = f.img;
+                cargarImg(currentId, f.img);
+            }
+            if (f.id) {
+                row.querySelector('#id-cell-' + currentId + ' .text-input-edit').value = f.id;
+                guardarTexto(currentId, 'id', f.id);
+            }
+            if (f.detalles) {
+                row.querySelector('#detalles-cell-' + currentId + ' .text-input-edit').value = f.detalles;
+                guardarTexto(currentId, 'detalles', f.detalles);
+            }
+            row.querySelector('.precio').value = f.precio || '';
+            row.querySelector('.cant').value = f.cant || 1;
+            calcFila(currentId);
+        });
+    } else {
+        document.getElementById('fecha').value = new Date().toLocaleDateString('es-AR');
+    }
+}
+
+document.querySelectorAll('#cliente, #fecha').forEach(el => {
+    el.addEventListener('input', guardar);
+});
+
+cargar();
+if (!document.querySelector('#tbody tr')) agregarFila();
+</script>
+</body>
+</html>
