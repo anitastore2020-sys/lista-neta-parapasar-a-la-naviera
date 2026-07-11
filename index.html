@@ -83,12 +83,25 @@
     .text-cell.editing .text-display { display: none; }
     .text-cell.editing .text-input-edit { display: block; }
     
-    .actions { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .actions { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; align-items: center; }
     .btn { padding: 10px 16px; border: none; border-radius: 5px; font-weight: 600; cursor: pointer; font-size: 1em; }
     .btn-add { background: #f06292; color: white; }
     .btn-pdf { background: #ad1457; color: white; }
     .btn-clear { background: #eee; color: #555; }
+    .btn-json-dl { background: #1976d2; color: white; }
+    .btn-json-up { background: #0d47a1; color: white; }
+    .btn-db { background: #7b1fa2; color: white; }
     .btn-del { background: none; border: none; color: #e53935; cursor: pointer; font-size: 1.3em; padding: 2px; }
+    
+    .status-box { 
+        margin-left: auto; 
+        padding: 6px 12px; 
+        border-radius: 20px; 
+        font-size: 0.85em; 
+        font-weight: 600;
+        background: #c8e6c9; 
+        color: #1b5e20;
+    }
     
     .totals-box { background: #fff0f5; padding: 20px 25px; border-radius: 6px; border-left: 4px solid #f06292; margin-top: 15px; }
     .totals-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; font-size: 1.2em; color: #555; }
@@ -100,11 +113,117 @@
     .info-row { display: flex; justify-content: space-around; flex-wrap: wrap; padding: 10px 0; border-bottom: 1px solid #f8bbd0; margin-bottom: 10px; font-size: 1.1em; color: #666; }
     .info-row strong { color: #ad1457; margin-left: 5px; }
     
+    /* Modal Base de Datos */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.5);
+        overflow: auto;
+    }
+    .modal-content {
+        background-color: white;
+        margin: 5% auto;
+        padding: 20px;
+        border-radius: 8px;
+        width: 90%;
+        max-width: 700px;
+        max-height: 80vh;
+        overflow-y: auto;
+    }
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #ad1457;
+    }
+    .modal-header h2 { color: #ad1457; font-size: 1.4em; }
+    .close-btn {
+        background: #d32f2f;
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 32px;
+        height: 32px;
+        font-size: 18px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+    .save-section {
+        background: #fff0f5;
+        padding: 15px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+        border: 2px solid #ad1457;
+    }
+    .save-section h3 { color: #ad1457; margin-bottom: 10px; font-size: 1.1em; }
+    .save-input-group { display: flex; gap: 10px; }
+    .save-input-group input {
+        flex: 1;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 1em;
+    }
+    .btn-save {
+        background: #7b1fa2;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 4px;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 1em;
+    }
+    .db-list { border: 1px solid #ddd; border-radius: 6px; overflow: hidden; }
+    .db-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 15px;
+        border-bottom: 1px solid #eee;
+    }
+    .db-item:hover { background: #f5f5f5; }
+    .db-item:last-child { border-bottom: none; }
+    .db-item-info { flex: 1; }
+    .db-item-name { font-weight: 600; color: #ad1457; font-size: 1.05em; margin-bottom: 3px; }
+    .db-item-date { font-size: 0.85em; color: #666; }
+    .db-item-stats { font-size: 0.85em; color: #1976d2; margin-top: 3px; }
+    .db-item-actions { display: flex; gap: 8px; }
+    .btn-load {
+        background: #1976d2;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        padding: 6px 12px;
+        cursor: pointer;
+        font-size: 0.9em;
+        font-weight: 600;
+    }
+    .btn-delete-db {
+        background: #d32f2f;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        padding: 6px 12px;
+        cursor: pointer;
+        font-size: 0.9em;
+        font-weight: 600;
+    }
+    .empty-db { text-align: center; padding: 40px; color: #999; font-size: 1.1em; }
+    .file-input { display: none; }
+    
     @media print {
         @page { size: A4; margin: 0.8cm; }
         body { background: white; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .container { box-shadow: none; max-width: 100%; padding: 0; border-radius: 0; }
-        .actions { display: none !important; }
+        .actions, .status-box { display: none !important; }
         .btn-del, .img-edit-btn { display: none !important; }
         .top-data input { border: none; padding: 0; background: transparent; font-size: 10px; }
         .img-input { display: none !important; }
@@ -124,6 +243,7 @@
         .totals-row { font-size: 11px !important; padding: 4px 0; }
         .totals-row.final { font-size: 14px !important; }
         .info-row { font-size: 10px; padding: 5px 0; }
+        .modal { display: none !important; }
     }
 </style>
 </head>
@@ -140,7 +260,12 @@
     <div class="actions">
         <button class="btn btn-add" onclick="agregarFila()">➕ Agregar Fila</button>
         <button class="btn btn-pdf" onclick="window.print()">🖨️ Guardar PDF</button>
-        <button class="btn btn-clear" onclick="limpiar()">🗑️ Limpiar</button>
+        <button class="btn btn-json-dl" onclick="descargarJSON()">💾 Bajar JSON</button>
+        <button class="btn btn-json-up" onclick="document.getElementById('file-json').click()">📤 Subir JSON</button>
+        <input type="file" id="file-json" class="file-input" accept=".json" onchange="subirJSON(this)">
+        <button class="btn btn-db" onclick="abrirModalDB()">🗄️ Base de Datos</button>
+        <button class="btn btn-clear" onclick="limpiar()">️ Limpiar</button>
+        <div class="status-box" id="statusBox"> Guardado local</div>
     </div>
 
     <div class="table-wrap">
@@ -172,10 +297,313 @@
     </div>
 </div>
 
-<script>
-let idCounter = 0;
+<!-- Modal Base de Datos -->
+<div id="dbModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>🗄️ Base de Datos de Listas</h2>
+            <button class="close-btn" onclick="cerrarModalDB()">×</button>
+        </div>
+        
+        <div class="save-section">
+            <h3>💾 Guardar Lista Actual</h3>
+            <div class="save-input-group">
+                <input type="text" id="saveName" placeholder="Nombre de la lista (ej: Pedido Juan Enero)">
+                <button class="btn-save" onclick="guardarEnDB()">Guardar</button>
+            </div>
+        </div>
 
-function agregarFila() {
+        <h3 style="margin-bottom: 15px; color: #ad1457;">📋 Listas Guardadas</h3>
+        <div id="dbList" class="db-list">
+            <div class="empty-db">Cargando...</div>
+        </div>
+    </div>
+</div>
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+<script>
+// ============ FIREBASE ============
+const firebaseConfig = {
+    apiKey: "AIzaSyDF0RVNIUx_9Oc6fSmrxVdgQixeekDwK54",
+    authDomain: "para-los-proyectos-de-navieras.firebaseapp.com",
+    projectId: "para-los-proyectos-de-navieras",
+    storageBucket: "para-los-proyectos-de-navieras.firebasestorage.app",
+    messagingSenderId: "92899002086",
+    appId: "1:92899002086:web:f508b34f0a6965c544dd27"
+};
+
+let db = null;
+let firebaseListo = false;
+
+try {
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.firestore();
+    firebaseListo = true;
+    console.log('✅ Firebase inicializado');
+} catch(e) {
+    console.error('Error Firebase:', e);
+}
+
+let idCounter = 0;
+let saveTimeout = null;
+let guardando = false;
+
+function updateStatus(mensaje, tipo) {
+    const status = document.getElementById('statusBox');
+    if (tipo === 'ok') {
+        status.style.background = '#c8e6c9';
+        status.style.color = '#1b5e20';
+    } else if (tipo === 'saving') {
+        status.style.background = '#fff9c4';
+        status.style.color = '#f57f17';
+    } else {
+        status.style.background = '#ffcdd2';
+        status.style.color = '#b71c1c';
+    }
+    status.innerText = mensaje;
+}
+
+// ============ OBTENER DATOS ============
+function obtenerDatos() {
+    const rows = [];
+    document.querySelectorAll('#tbody tr').forEach(row => {
+        const rowId = row.id.split('-')[1];
+        const idCell = row.querySelector('#id-cell-' + rowId);
+        const detallesCell = row.querySelector('#detalles-cell-' + rowId);
+        const idInput = idCell ? idCell.querySelector('.text-input-edit') : null;
+        const detallesInput = detallesCell ? detallesCell.querySelector('.text-input-edit') : null;
+        const imgInput = row.querySelector('.img-input');
+        const imgPreview = row.querySelector('.img-preview');
+        
+        // Obtener imagen: si hay preview, usar su src; si no, el valor del input
+        let imgValue = '';
+        if (imgPreview) imgValue = imgPreview.src;
+        else if (imgInput) imgValue = imgInput.value;
+        
+        rows.push({
+            img: imgValue,
+            id: idInput ? idInput.value : '',
+            detalles: detallesInput ? detallesInput.value : '',
+            precio: row.querySelector('.precio').value,
+            cant: row.querySelector('.cant').value
+        });
+    });
+    
+    return {
+        cliente: document.getElementById('cliente').value,
+        fecha: document.getElementById('fecha').value,
+        filas: rows,
+        counter: idCounter,
+        updatedAt: new Date().toISOString()
+    };
+}
+
+// ============ GUARDAR EN FIREBASE (con debounce) ============
+function guardarEnFirebase() {
+    if (!firebaseListo || !db || guardando) return;
+    
+    if (saveTimeout) clearTimeout(saveTimeout);
+    updateStatus('💾 Guardando...', 'saving');
+    
+    saveTimeout = setTimeout(() => {
+        guardando = true;
+        const data = obtenerDatos();
+        
+        db.collection('listas_netas').doc('lista_principal').set(data)
+            .then(() => {
+                updateStatus('✅ Sincronizado en la nube', 'ok');
+                // También guardar local como respaldo
+                localStorage.setItem('listaNetaData', JSON.stringify(data));
+            })
+            .catch((err) => {
+                console.error('Error Firebase:', err);
+                updateStatus('⚠️ Solo local', 'saving');
+                localStorage.setItem('listaNetaData', JSON.stringify(data));
+            })
+            .finally(() => {
+                guardando = false;
+            });
+    }, 1500);
+}
+
+// ============ CARGAR DESDE FIREBASE ============
+async function cargarDesdeFirebase() {
+    if (!firebaseListo || !db) return false;
+    
+    try {
+        const doc = await db.collection('listas_netas').doc('lista_principal').get();
+        if (doc.exists && doc.data().filas && doc.data().filas.length > 0) {
+            cargarDatos(doc.data());
+            updateStatus('✅ Conectado - Datos sincronizados', 'ok');
+            return true;
+        }
+    } catch(e) {
+        console.error('Error cargando Firebase:', e);
+    }
+    return false;
+}
+
+// ============ JSON ============
+function descargarJSON() {
+    try {
+        const data = obtenerDatos();
+        const jsonStr = JSON.stringify(data, null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        const nombre = data.cliente ? data.cliente.replace(/\s+/g, '_') : 'lista_neta';
+        a.download = `${nombre}_${new Date().toISOString().split('T')[0]}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        alert('✅ JSON descargado correctamente');
+    } catch(e) {
+        alert('❌ Error: ' + e.message);
+    }
+}
+
+function subirJSON(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            const data = JSON.parse(e.target.result);
+            cargarDatos(data);
+            alert('✅ Datos cargados correctamente');
+        } catch (error) {
+            alert('❌ Error al leer JSON: ' + error.message);
+        }
+    };
+    reader.readAsText(file);
+    input.value = '';
+}
+
+// ============ CARGAR DATOS ============
+function cargarDatos(data) {
+    document.getElementById('cliente').value = data.cliente || '';
+    document.getElementById('fecha').value = data.fecha || new Date().toLocaleDateString('es-BO');
+    idCounter = data.counter || 0;
+    
+    document.getElementById('tbody').innerHTML = '';
+    
+    if (data.filas && data.filas.length > 0) {
+        data.filas.forEach(f => {
+            agregarFila(false);
+            const row = document.getElementById(`tbody tr:last-child`);
+            const currentId = idCounter;
+            
+            if (f.img) {
+                const imgInput = row.querySelector('.img-input');
+                if (imgInput) imgInput.value = f.img;
+                cargarImg(currentId, f.img);
+            }
+            if (f.id) {
+                const input = row.querySelector('#id-cell-' + currentId + ' .text-input-edit');
+                if (input) input.value = f.id;
+                guardarTexto(currentId, 'id', f.id);
+            }
+            if (f.detalles) {
+                const input = row.querySelector('#detalles-cell-' + currentId + ' .text-input-edit');
+                if (input) input.value = f.detalles;
+                guardarTexto(currentId, 'detalles', f.detalles);
+            }
+            row.querySelector('.precio').value = f.precio || '';
+            row.querySelector('.cant').value = f.cant || 1;
+            calcFila(currentId);
+        });
+    }
+    recalcularTodo();
+}
+
+// ============ BASE DE DATOS LOCAL ============
+function abrirModalDB() {
+    document.getElementById('dbModal').style.display = 'block';
+    cargarListaDB();
+}
+
+function cerrarModalDB() {
+    document.getElementById('dbModal').style.display = 'none';
+}
+
+function guardarEnDB() {
+    const nombre = document.getElementById('saveName').value.trim();
+    if (!nombre) {
+        alert('⚠️ Ingresá un nombre para la lista');
+        return;
+    }
+    
+    const data = obtenerDatos();
+    data.nombre = nombre;
+    
+    let listas = JSON.parse(localStorage.getItem('listasNetasDB') || '[]');
+    listas.push(data);
+    localStorage.setItem('listasNetasDB', JSON.stringify(listas));
+    
+    alert('✅ Lista guardada en la base de datos');
+    document.getElementById('saveName').value = '';
+    cargarListaDB();
+}
+
+function cargarListaDB() {
+    const listEl = document.getElementById('dbList');
+    const listas = JSON.parse(localStorage.getItem('listasNetasDB') || '[]');
+    
+    if (listas.length === 0) {
+        listEl.innerHTML = '<div class="empty-db">📭 No hay listas guardadas aún.<br>Guardá tu primera lista arriba ☝️</div>';
+        return;
+    }
+    
+    listas.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+    
+    let html = '';
+    listas.forEach((data, idx) => {
+        const fecha = data.updatedAt ? new Date(data.updatedAt).toLocaleString('es-BO') : 'Sin fecha';
+        const totalItems = data.filas ? data.filas.length : 0;
+        
+        html += `
+            <div class="db-item">
+                <div class="db-item-info">
+                    <div class="db-item-name">${data.nombre}</div>
+                    <div class="db-item-date">📅 ${fecha}</div>
+                    <div class="db-item-stats"> ${totalItems} productos</div>
+                </div>
+                <div class="db-item-actions">
+                    <button class="btn-load" onclick="cargarLista(${idx})">📂 Cargar</button>
+                    <button class="btn-delete-db" onclick="eliminarLista(${idx}, '${data.nombre.replace(/'/g, "\\'")}')">️</button>
+                </div>
+            </div>
+        `;
+    });
+    listEl.innerHTML = html;
+}
+
+function cargarLista(idx) {
+    if (!confirm('¿Cargar esta lista? Se reemplazará la actual.')) return;
+    const listas = JSON.parse(localStorage.getItem('listasNetasDB') || '[]');
+    if (listas[idx]) {
+        cargarDatos(listas[idx]);
+        cerrarModalDB();
+        alert('✅ Lista cargada correctamente');
+    }
+}
+
+function eliminarLista(idx, nombre) {
+    if (!confirm(`¿Eliminar "${nombre}"? Esta acción no se puede deshacer.`)) return;
+    let listas = JSON.parse(localStorage.getItem('listasNetasDB') || '[]');
+    listas.splice(idx, 1);
+    localStorage.setItem('listasNetasDB', JSON.stringify(listas));
+    cargarListaDB();
+    alert('✅ Lista eliminada');
+}
+
+// ============ FUNCIONES ORIGINALES ============
+function agregarFila(calcular = true) {
     idCounter++;
     const tr = document.createElement('tr');
     tr.id = `row-${idCounter}`;
@@ -199,7 +627,7 @@ function agregarFila() {
         <td><button class="btn-del" onclick="eliminarFila(this)">✖</button></td>
     `;
     document.getElementById('tbody').appendChild(tr);
-    guardar();
+    if (calcular) guardarEnFirebase();
 }
 
 function editarImg(id) {
@@ -230,7 +658,7 @@ function guardarTexto(id, campo, valor) {
         display.innerText = placeholder;
         display.classList.add('empty');
     }
-    guardar();
+    guardarEnFirebase();
 }
 
 function cargarImg(id, url) {
@@ -239,12 +667,12 @@ function cargarImg(id, url) {
     
     if (url && url.trim()) {
         container.outerHTML = `<img src="${url}" class="img-preview" id="img-${id}" onclick="editarImg(${id})" onerror="this.outerHTML='<div class=img-placeholder id=img-${id} onclick=editarImg(${id})>❌</div>'">`;
-        imgInput.classList.add('hidden');
+        if (imgInput) imgInput.classList.add('hidden');
     } else {
         container.outerHTML = `<div class="img-placeholder" id="img-${id}" onclick="editarImg(${id})">📷</div>`;
-        imgInput.classList.add('hidden');
+        if (imgInput) imgInput.classList.add('hidden');
     }
-    guardar();
+    guardarEnFirebase();
 }
 
 function calcFila(id) {
@@ -271,7 +699,7 @@ function recalcularTodo() {
     document.getElementById('tUnids').innerText = unidades;
     document.getElementById('tFinal').innerText = '$' + total.toFixed(2);
     
-    guardar();
+    guardarEnFirebase();
 }
 
 function eliminarFila(btn) {
@@ -286,78 +714,53 @@ function limpiar() {
         document.getElementById('tbody').innerHTML = '';
         idCounter = 0;
         localStorage.removeItem('listaNetaData');
+        if (firebaseListo && db) {
+            db.collection('listas_netas').doc('lista_principal').delete().catch(() => {});
+        }
         recalcularTodo();
     }
 }
 
 function guardar() {
-    const rows = [];
-    document.querySelectorAll('#tbody tr').forEach(row => {
-        const rowId = row.id.split('-')[1];
-        const idCell = row.querySelector('#id-cell-' + rowId);
-        const detallesCell = row.querySelector('#detalles-cell-' + rowId);
-        const idInput = idCell ? idCell.querySelector('.text-input-edit') : null;
-        const detallesInput = detallesCell ? detallesCell.querySelector('.text-input-edit') : null;
-        const imgInput = row.querySelector('.img-input');
-        
-        rows.push({
-            img: imgInput ? imgInput.value : '',
-            id: idInput ? idInput.value : '',
-            detalles: detallesInput ? detallesInput.value : '',
-            precio: row.querySelector('.precio').value,
-            cant: row.querySelector('.cant').value
-        });
-    });
-    
-    const datos = {
-        cliente: document.getElementById('cliente').value,
-        fecha: document.getElementById('fecha').value,
-        filas: rows,
-        counter: idCounter
-    };
-    localStorage.setItem('listaNetaData', JSON.stringify(datos));
+    const data = obtenerDatos();
+    localStorage.setItem('listaNetaData', JSON.stringify(data));
 }
 
-function cargar() {
-    const saved = localStorage.getItem('listaNetaData');
-    if (saved) {
-        const d = JSON.parse(saved);
-        document.getElementById('cliente').value = d.cliente || '';
-        document.getElementById('fecha').value = d.fecha || new Date().toLocaleDateString('es-AR');
-        idCounter = d.counter || 0;
-        
-        d.filas.forEach(f => {
+// ============ INICIALIZACIÓN ============
+async function iniciar() {
+    // Intentar cargar desde Firebase primero
+    const cargado = await cargarDesdeFirebase();
+    
+    if (!cargado) {
+        // Fallback a localStorage
+        const saved = localStorage.getItem('listaNetaData');
+        if (saved) {
+            try {
+                cargarDatos(JSON.parse(saved));
+                updateStatus('💾 Datos locales cargados', 'ok');
+            } catch(e) {
+                console.error(e);
+                document.getElementById('fecha').value = new Date().toLocaleDateString('es-BO');
+                agregarFila();
+            }
+        } else {
+            document.getElementById('fecha').value = new Date().toLocaleDateString('es-BO');
             agregarFila();
-            const row = document.getElementById(`tbody tr:last-child`);
-            const currentId = idCounter;
-            
-            if (f.img) {
-                row.querySelector('.img-input').value = f.img;
-                cargarImg(currentId, f.img);
-            }
-            if (f.id) {
-                row.querySelector('#id-cell-' + currentId + ' .text-input-edit').value = f.id;
-                guardarTexto(currentId, 'id', f.id);
-            }
-            if (f.detalles) {
-                row.querySelector('#detalles-cell-' + currentId + ' .text-input-edit').value = f.detalles;
-                guardarTexto(currentId, 'detalles', f.detalles);
-            }
-            row.querySelector('.precio').value = f.precio || '';
-            row.querySelector('.cant').value = f.cant || 1;
-            calcFila(currentId);
-        });
-    } else {
-        document.getElementById('fecha').value = new Date().toLocaleDateString('es-AR');
+            updateStatus('✨ Nueva lista', 'ok');
+        }
     }
 }
 
 document.querySelectorAll('#cliente, #fecha').forEach(el => {
-    el.addEventListener('input', guardar);
+    el.addEventListener('input', guardarEnFirebase);
 });
 
-cargar();
-if (!document.querySelector('#tbody tr')) agregarFila();
+window.onclick = function(e) {
+    if (e.target === document.getElementById('dbModal')) cerrarModalDB();
+};
+
+// Iniciar
+iniciar();
 </script>
 </body>
 </html>
